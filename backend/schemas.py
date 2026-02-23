@@ -13,6 +13,10 @@ class PatientCreate(BaseModel):
     phone: Optional[str] = None
     village: Optional[str] = None
     asha_worker_id: Optional[str] = None
+    ration_card: Optional[str] = "APL"
+    income: Optional[str] = "0-1L"
+    is_pregnant: bool = False
+    is_disabled: bool = False
 
 
 class PatientResponse(BaseModel):
@@ -30,6 +34,22 @@ class PatientResponse(BaseModel):
         from_attributes = True
 
 
+class EnrichedPatientResponse(PatientResponse):
+    report_count: int
+    avg_risk_score: float
+    risk_trend: str
+    risk_category: str
+    recommended_action: str
+    follow_up_due: str
+    scheme_badge: Optional[str] = None
+    scheme_badges: List[str] = []
+    diseases: List[str] = []
+    emergency_alert: Optional[str] = None
+    urgency_level: str
+    is_elderly: bool
+    is_pregnant: bool
+
+
 # ── Medical Report ───────────────────────────────────
 class ReportResponse(BaseModel):
     id: int
@@ -45,29 +65,6 @@ class ReportResponse(BaseModel):
 
     class Config:
         from_attributes = True
-
-
-# ── Food Scanner ─────────────────────────────────────
-class FoodDetection(BaseModel):
-    name: str
-    confidence: float
-    category: str
-    is_safe: bool
-
-
-class NutritionInfo(BaseModel):
-    calories: float
-    protein: float
-    carbs: float
-    fat: float
-    fiber: float
-
-
-class FoodScanResponse(BaseModel):
-    detected_foods: List[FoodDetection]
-    nutrition: NutritionInfo
-    warnings: List[str]
-    scan_type: str
 
 
 # ── Voice AI Doctor ──────────────────────────────────
@@ -117,3 +114,29 @@ class SystemStatusResponse(BaseModel):
     ollama_status: str
     model_loaded: str
     amd_optimized: bool
+
+    model_config = {"protected_namespaces": ()}
+
+
+# ── Scheme Eligibility ───────────────────────────────
+class SchemeCheckInput(BaseModel):
+    state: str
+    ration_card: str
+    income: str
+    occupation: str
+    age: int
+    is_pregnant: bool
+    is_disabled: bool
+    is_rural: bool
+    patient_id: Optional[int] = None
+
+
+class SchemeResult(BaseModel):
+    scheme: str
+    benefit: str
+    documents: List[str]
+    priority: str
+
+
+class SchemeCheckResponse(BaseModel):
+    eligible_schemes: List[SchemeResult]

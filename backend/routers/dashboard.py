@@ -2,7 +2,7 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 from database import get_db
-from models import MedicalReport, FoodScan, VoiceSession, Patient, HealthTimeline
+from models import MedicalReport, VoiceSession, Patient, HealthTimeline
 from typing import List, Dict, Any
 
 router = APIRouter(prefix="/api/dashboard", tags=["Dashboard"])
@@ -12,7 +12,6 @@ def get_dashboard_stats(db: Session = Depends(get_db)):
     """Get aggregated counts for dashboard cards."""
     return {
         "reports": db.query(MedicalReport).count(),
-        "food_scans": db.query(FoodScan).count(),
         "voice_sessions": db.query(VoiceSession).count(),
         "patients": db.query(Patient).count(),
     }

@@ -2,17 +2,16 @@ import { useState, useEffect } from 'react'
 import { Routes, Route, NavLink, Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from './AuthContext'
 import {
-    LayoutDashboard, FileText, Camera, UtensilsCrossed, Mic,
-    Activity, AlertTriangle, Clock, UserCircle, Users, Cpu, Wifi, LogOut
+    LayoutDashboard, FileText, Mic,
+    Activity, Clock, UserCircle, Users, Cpu, Wifi, ClipboardList
 } from 'lucide-react'
 import Dashboard from './pages/Dashboard'
 import ReportExplainer from './pages/ReportExplainer'
-import FoodScanner from './pages/FoodScanner'
-import MealScanner from './pages/MealScanner'
 import VoiceDoctor from './pages/VoiceDoctor'
 import RiskPredictor from './pages/RiskPredictor'
 import HealthMemory from './pages/HealthMemory'
 import HealthTwin from './pages/HealthTwin'
+import SchemeEligibility from './pages/SchemeEligibility'
 import RuralMode from './pages/RuralMode'
 import OfflineMode from './pages/OfflineMode'
 import Login from './pages/Login'
@@ -23,11 +22,10 @@ const navItems = [
     { section: 'Core Features' },
     { path: '/', icon: LayoutDashboard, label: 'Dashboard' },
     { path: '/report', icon: FileText, label: 'Report Explainer' },
-    { path: '/food', icon: Camera, label: 'Food Scanner' },
-    { path: '/meal', icon: UtensilsCrossed, label: 'Meal Scanner' },
     { path: '/voice', icon: Mic, label: 'Voice AI Doctor' },
     { section: 'Health Intelligence' },
     { path: '/risk', icon: Activity, label: 'Risk Predictor' },
+    { path: '/schemes', icon: ClipboardList, label: 'Scheme Eligibility' },
     { path: '/memory', icon: Clock, label: 'Health Memory' },
     { path: '/twin', icon: UserCircle, label: 'AI Health Twin' },
     { section: 'Special Modes' },
@@ -38,10 +36,9 @@ const navItems = [
 const pageTitles = {
     '/': 'Dashboard',
     '/report': 'Medical Report Explainer',
-    '/food': 'Food Scanner',
-    '/meal': 'Meal Scanner',
     '/voice': 'Voice AI Doctor',
     '/risk': 'Future Risk Predictor',
+    '/schemes': 'Scheme Eligibility Checker',
     '/memory': 'Health Memory',
     '/twin': 'AI Health Twin',
     '/rural': 'Rural ASHA Worker Mode',
@@ -183,10 +180,9 @@ export default function App() {
                 <Routes>
                     <Route path="/" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
                     <Route path="/report" element={<ProtectedRoute><ReportExplainer /></ProtectedRoute>} />
-                    <Route path="/food" element={<ProtectedRoute><FoodScanner /></ProtectedRoute>} />
-                    <Route path="/meal" element={<ProtectedRoute><MealScanner /></ProtectedRoute>} />
                     <Route path="/voice" element={<ProtectedRoute><VoiceDoctor /></ProtectedRoute>} />
                     <Route path="/risk" element={<ProtectedRoute><RiskPredictor /></ProtectedRoute>} />
+                    <Route path="/schemes" element={<ProtectedRoute><SchemeEligibility /></ProtectedRoute>} />
                     <Route path="/memory" element={<ProtectedRoute><HealthMemory /></ProtectedRoute>} />
                     <Route path="/twin" element={<ProtectedRoute><HealthTwin /></ProtectedRoute>} />
                     <Route path="/rural" element={<ProtectedRoute><RuralMode /></ProtectedRoute>} />

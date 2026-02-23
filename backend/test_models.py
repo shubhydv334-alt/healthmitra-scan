@@ -36,28 +36,8 @@ except Exception as e:
     p(f"  ERROR: {e}")
     p(f"  >> OCR STATUS: FALLBACK (simulated)")
 
-# TEST 2: YOLOv8
-p("\n--- TEST 2: YOLOv8 Food Detection ---")
-try:
-    from ultralytics import YOLO
-    p("  ultralytics imported OK")
-    model = YOLO("yolov8n.pt")
-    p(f"  Model loaded: {len(model.names)} classes")
-    food_cls = [n for n in model.names.values() if n in ["banana","apple","pizza","cake","sandwich","orange","broccoli","carrot","donut","hot dog","bowl","cup"]]
-    p(f"  Food classes: {food_cls}")
-    from PIL import Image as PI
-    ti = os.path.join(uploads, "_ty.jpg")
-    PI.new('RGB', (640, 480), (200, 150, 100)).save(ti)
-    r = model(ti, conf=0.25, verbose=False)
-    p(f"  Inference OK, detections on blank: {len(r[0].boxes)}")
-    os.remove(ti)
-    p(f"  >> YOLO STATUS: REAL MODEL WORKING")
-except Exception as e:
-    p(f"  ERROR: {e}")
-    p(f"  >> YOLO STATUS: FALLBACK (simulated)")
-
-# TEST 3: Whisper
-p("\n--- TEST 3: Whisper Speech-to-Text ---")
+# TEST 2: Whisper Speech-to-Text
+p("\n--- TEST 2: Whisper Speech-to-Text ---")
 try:
     import whisper
     p("  whisper imported OK")
@@ -83,8 +63,8 @@ except Exception as e:
     p(f"  ERROR: {e}")
     p(f"  >> WHISPER STATUS: FALLBACK (simulated)")
 
-# TEST 4: Ollama
-p("\n--- TEST 4: Ollama LLM ---")
+# TEST 3: Ollama
+p("\n--- TEST 3: Ollama LLM ---")
 try:
     import ollama
     models = ollama.list()

@@ -24,9 +24,9 @@ class User(Base):
 
     # Relationships
     reports = relationship("MedicalReport", back_populates="user")
-    food_scans = relationship("FoodScan", back_populates="user")
     voice_sessions = relationship("VoiceSession", back_populates="user")
     timeline = relationship("HealthTimeline", back_populates="user")
+    scheme_checks = relationship("SchemeCheck", back_populates="user")
 
 
 class Patient(Base):
@@ -40,6 +40,10 @@ class Patient(Base):
     phone = Column(String(15))
     village = Column(String(100))
     asha_worker_id = Column(String(50))
+    ration_card = Column(String(20))     # APL, BPL, PHH, Antyodaya
+    income = Column(String(20))          # 0-1L, 1-2.5L, etc
+    is_pregnant = Column(Boolean, default=False)
+    is_disabled = Column(Boolean, default=False)
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
 
 
@@ -61,22 +65,6 @@ class MedicalReport(Base):
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
 
     user = relationship("User", back_populates="reports")
-
-
-class FoodScan(Base):
-    __tablename__ = "food_scans"
-
-    id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
-    patient_id = Column(Integer, nullable=True)
-    image_path = Column(String(255))
-    detected_foods = Column(Text)  # JSON string
-    nutrition_info = Column(Text)  # JSON string
-    warnings = Column(Text)
-    scan_type = Column(String(20), default="single")  # single or meal
-    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
-
-    user = relationship("User", back_populates="food_scans")
 
 
 class HealthTimeline(Base):
@@ -107,3 +95,15 @@ class VoiceSession(Base):
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
 
     user = relationship("User", back_populates="voice_sessions")
+
+
+class SchemeCheck(Base):
+    __tablename__ = "scheme_checks"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    timestamp = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+    inputs_json = Column(Text)  # Store JSON inputs
+    results_json = Column(Text)  # Store JSON results
+
+    user = relationship("User", back_populates="scheme_checks")

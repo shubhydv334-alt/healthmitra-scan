@@ -4,7 +4,6 @@ import { useNavigate } from 'react-router-dom'
 
 const quickActions = [
     { icon: FileText, label: 'Scan Report', path: '/report', color: '#06b6d4' },
-    { icon: Camera, label: 'Food Scanner', path: '/food', color: '#10b981' },
     { icon: Mic, label: 'Voice Doctor', path: '/voice', color: '#8b5cf6' },
     { icon: Activity, label: 'Risk Check', path: '/risk', color: '#f59e0b' },
     { icon: Users, label: 'Rural Mode', path: '/rural', color: '#ec4899' },
@@ -15,7 +14,6 @@ export default function Dashboard() {
     const navigate = useNavigate()
     const [stats, setStats] = useState([
         { icon: '📄', label: 'Reports Analyzed', value: '0', color: '#06b6d4', bg: 'rgba(6,182,212,0.12)' },
-        { icon: '🍛', label: 'Foods Scanned', value: '0', color: '#10b981', bg: 'rgba(16,185,129,0.12)' },
         { icon: '🎤', label: 'Voice Sessions', value: '0', color: '#8b5cf6', bg: 'rgba(139,92,246,0.12)' },
         { icon: '👥', label: 'Patients (Rural)', value: '0', color: '#f59e0b', bg: 'rgba(245,158,11,0.12)' },
     ])
@@ -34,9 +32,8 @@ export default function Dashboard() {
                     const data = await statsRes.json()
                     setStats(prev => [
                         { ...prev[0], value: data.reports.toString() },
-                        { ...prev[1], value: data.food_scans.toString() },
-                        { ...prev[2], value: data.voice_sessions.toString() },
-                        { ...prev[3], value: data.patients.toString() },
+                        { ...prev[1], value: data.voice_sessions.toString() },
+                        { ...prev[2], value: data.patients.toString() },
                     ])
                 }
 
@@ -78,7 +75,7 @@ export default function Dashboard() {
                         </h2>
                         <p style={{ color: 'var(--text-secondary)', fontSize: 14, lineHeight: 1.6 }}>
                             Your offline AI health assistant powered by AMD Ryzen AI.
-                            Scan reports, analyze food, predict health risks – all without internet.
+                            Scan reports, predict health risks – all without internet.
                         </p>
                     </div>
                     <div style={{ fontSize: 64, opacity: 0.3 }}>
@@ -88,7 +85,7 @@ export default function Dashboard() {
             </div>
 
             {/* Stats */}
-            <div className="grid-4 animate-in" style={{ marginBottom: 24 }}>
+            <div className="grid-3 animate-in" style={{ marginBottom: 24 }}>
                 {stats.map((s, i) => (
                     <div key={i} className="glass-card stat-card">
                         <div className="stat-icon" style={{ background: s.bg }}>
@@ -143,7 +140,7 @@ export default function Dashboard() {
                     ) : activities.length === 0 ? (
                         <div style={{ padding: '40px 0', textAlign: 'center', color: 'var(--text-muted)' }}>
                             <div style={{ fontSize: 24, marginBottom: 8 }}>🌱</div>
-                            <p>No activity yet. Start by scanning a report or food item.</p>
+                            <p>No activity yet. Start by scanning a report.</p>
                         </div>
                     ) : (
                         activities.map((a, i) => (

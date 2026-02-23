@@ -76,9 +76,9 @@ export default function ReportExplainer() {
                 <p>Deterministic analysis following ADA, AHA, and WHO international medical guidelines.</p>
             </div>
 
-            <div className="grid-2" style={{ marginBottom: 24 }}>
+            <div style={{ marginBottom: 24 }}>
                 {/* Upload Zone */}
-                <div className="glass-card animate-in">
+                <div className="glass-card animate-in" style={{ maxWidth: 800, margin: '0 auto' }}>
                     <div
                         className={`upload-zone ${file ? 'has-file' : ''}`}
                         onClick={() => fileRef.current?.click()}
@@ -105,57 +105,20 @@ export default function ReportExplainer() {
                             <button className={`tab ${language === 'hi' ? 'active' : ''}`} onClick={() => setLanguage('hi')}>हिंदी</button>
                         </div>
                         <button className="btn btn-primary btn-lg" onClick={handleUpload} disabled={!file || loading}>
-                            {loading ? <><span className="spinner" style={{ width: 18, height: 18 }} /> Validating...</> : <><ShieldCheck size={18} /> Analyze Report</>}
+                            {loading ? <><span className="spinner" style={{ width: 18, height: 18 }} /> Scanning report and extracting text...</> : <><ShieldCheck size={18} /> Analyze Report</>}
                         </button>
                     </div>
+
+                    {result?.text_preview && (
+                        <div className="glass-card" style={{ marginTop: 16, padding: 12, fontSize: 12, background: 'rgba(0,0,0,0.2)' }}>
+                            <p style={{ fontWeight: 600, color: 'var(--text-muted)', marginBottom: 4, textTransform: 'uppercase' }}>Extraction Preview:</p>
+                            <p style={{ color: 'var(--text-secondary)', fontStyle: 'italic' }}>"{result.text_preview}"</p>
+                        </div>
+                    )}
 
                     {error && (
                         <div className="error-banner" style={{ marginTop: 12 }}>
                             <AlertTriangle size={14} /> {error}
-                        </div>
-                    )}
-                </div>
-
-                {/* Risk Gauge */}
-                <div className="glass-card animate-in" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-                    {result ? (
-                        <>
-                            {result.report.risk_scores.cardiovascular.status === "Calculated" ? (
-                                <>
-                                    <div className="risk-gauge">
-                                        <svg width="160" height="160" viewBox="0 0 160 160">
-                                            <circle cx="80" cy="80" r="65" className="gauge-bg" />
-                                            <circle
-                                                cx="80" cy="80" r="65"
-                                                className="gauge-fill"
-                                                stroke={getSeverityColor(result.report.risk_scores.cardiovascular.score >= 60 ? 2 : 1)}
-                                                strokeDasharray={circumference}
-                                                strokeDashoffset={circumference - (result.report.risk_scores.cardiovascular.score / 100) * circumference}
-                                            />
-                                        </svg>
-                                        <div className="gauge-value">
-                                            <div className="gauge-number" style={{ color: getSeverityColor(result.report.risk_scores.cardiovascular.score >= 60 ? 2 : 1) }}>
-                                                {result.report.risk_scores.cardiovascular.score}%
-                                            </div>
-                                            <div className="gauge-label">Clinical Risk</div>
-                                        </div>
-                                    </div>
-                                    <div className="risk-badge" style={{ background: `${getSeverityColor(result.report.risk_scores.cardiovascular.score >= 60 ? 2 : 1)}20`, color: getSeverityColor(result.report.risk_scores.cardiovascular.score >= 60 ? 2 : 1) }}>
-                                        {result.report.risk_scores.cardiovascular.level} Cardiovascular Risk
-                                    </div>
-                                </>
-                            ) : (
-                                <div style={{ textAlign: 'center', color: '#f59e0b' }}>
-                                    <AlertTriangle size={48} strokeWidth={1} style={{ marginBottom: 12 }} />
-                                    <h4>Insufficient Data</h4>
-                                    <p style={{ fontSize: 13, padding: '0 20px' }}>Risk score cannot be calculated because: {result.report.risk_scores.cardiovascular.missing.join(', ')}</p>
-                                </div>
-                            )}
-                        </>
-                    ) : (
-                        <div style={{ textAlign: 'center', color: 'var(--text-muted)' }}>
-                            <HeartPulse size={48} strokeWidth={1} style={{ marginBottom: 12, opacity: 0.3 }} />
-                            <p style={{ fontSize: 14 }}>Waiting for clinical data upload...</p>
                         </div>
                     )}
                 </div>

@@ -9,8 +9,10 @@ from fastapi import APIRouter, UploadFile, File, Depends, Form, HTTPException
 from sqlalchemy.orm import Session
 from database import get_db, SessionLocal
 from models import MedicalReport, HealthTimeline
-from services.ocr_service import extract_text_from_file
+from services.ocr_service import extract_text_from_file, _parse_medical_values
+from services.report_text_extractor import extract_report_text
 from services.llm_service import explain_report
+from services.clinical_engine import process_clinical_results
 from services.alert_service import check_emergency_from_text
 from config import UPLOAD_DIR
 
@@ -38,13 +40,33 @@ async def upload_report(
 
         loop = asyncio.get_event_loop()
 
-        # Unified Clinical Pipeline (blocking → run in thread)
-        logger.info(f"Starting OCR/Extraction for {file.filename}...")
-        ocr_result = await loop.run_in_executor(_pool, extract_text_from_file, file_path)
-        logger.info(f"OCR/Extraction complete for {file.filename}. Status: {'error' if 'error' in ocr_result else 'success'}")
+        # 1. New Robust Extraction Pipeline
+        logger.info(f"Extracting text from {file.filename}...")
+        try:
+            raw_text = await loop.run_in_executor(_pool, extract_report_text, file_path)
+            if not raw_text.strip():
+                raise HTTPException(status_code=422, detail="No text could be extracted from the report.")
+        except ValueError as ve:
+            raise HTTPException(status_code=400, detail=str(ve))
+        except Exception as e:
+            logger.error(f"Extraction error: {e}")
+            raise HTTPException(status_code=422, detail="Failed to process file format or OCR.")
+
+        # 2. Existing Analysis Engine (re-using clinical logic)
+        # We use _parse_medical_values from ocr_service as the intermediary analyzer
+        # This function identifies parameters, values, and status
+        analysis_data = _parse_medical_values(raw_text)
         
-        if "error" in ocr_result:
-             raise HTTPException(status_code=422, detail=ocr_result["error"])
+        # Then pass findings to clinical engine for standardized report
+        clinical_report = process_clinical_results(analysis_data["findings"])
+        ocr_result = {
+            "report": clinical_report.model_dump(),
+            "ocr_text": raw_text,
+            "risk_score": clinical_report.risk_scores.get("cardiovascular", {}).get("score", 0),
+            "risk_level": clinical_report.risk_scores.get("cardiovascular", {}).get("level", "Unknown").lower(),
+            "confidence": 0.85 if "OCR START" in raw_text else 0.95,
+            "text_preview": raw_text[:300] + "..." if len(raw_text) > 300 else raw_text
+        }
 
         logger.info(f"Clinical Engine done. Risk={ocr_result.get('risk_level')}")
 
@@ -105,7 +127,8 @@ async def upload_report(
             "explanation_hi": explanation_hi,
             "risk_score": ocr_result["risk_score"],
             "risk_level": ocr_result["risk_level"],
-            "confidence": ocr_result["confidence"]
+            "confidence": ocr_result["confidence"],
+            "text_preview": ocr_result.get("text_preview", "")
         }
 
     except Exception as e:

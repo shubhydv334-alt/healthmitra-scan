@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form
 from sqlalchemy.orm import Session
 from database import get_db
-from models import User, MedicalReport, FoodScan, VoiceSession
+from models import User, MedicalReport, VoiceSession
 from config import JWT_SECRET, JWT_ALGORITHM, JWT_EXPIRY_HOURS, PROFILE_PHOTO_DIR
 
 import bcrypt
@@ -150,7 +150,6 @@ async def get_profile(user: User = Depends(get_current_user), db: Session = Depe
     """Get current user profile with health data summary."""
     # Gather health stats
     report_count = db.query(MedicalReport).filter(MedicalReport.user_id == user.id).count()
-    scan_count = db.query(FoodScan).filter(FoodScan.user_id == user.id).count()
     voice_count = db.query(VoiceSession).filter(VoiceSession.user_id == user.id).count()
 
     # Latest risk score
@@ -161,7 +160,6 @@ async def get_profile(user: User = Depends(get_current_user), db: Session = Depe
     profile = _user_to_dict(user)
     profile["health_stats"] = {
         "total_reports": report_count,
-        "total_food_scans": scan_count,
         "total_voice_sessions": voice_count,
         "latest_risk_score": latest_report.risk_score if latest_report else None,
         "latest_risk_level": latest_report.risk_level if latest_report else None,

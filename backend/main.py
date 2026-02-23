@@ -11,7 +11,7 @@ from fastapi.staticfiles import StaticFiles
 from database import init_db
 from config import APP_NAME, APP_VERSION, CORS_ORIGINS, UPLOAD_DIR
 
-from routers import reports, food, voice, risk, patients, system, dashboard, health_twin
+from routers import reports, voice, risk, patients, system, dashboard, health_twin, schemes
 from routers import auth
 
 # Initialize FastAPI app
@@ -36,13 +36,13 @@ app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")
 # Register routers
 app.include_router(auth.router)
 app.include_router(reports.router)
-app.include_router(food.router)
 app.include_router(voice.router)
 app.include_router(risk.router)
 app.include_router(patients.router)
 app.include_router(system.router)
 app.include_router(dashboard.router)
 app.include_router(health_twin.router)
+app.include_router(schemes.router)
 
 
 @app.on_event("startup")
@@ -61,7 +61,6 @@ def root():
         "endpoints": {
             "auth": "/api/auth",
             "reports": "/api/reports",
-            "food": "/api/food",
             "voice": "/api/voice",
             "risk": "/api/risk",
             "patients": "/api/patients",
